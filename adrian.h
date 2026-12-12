@@ -54,11 +54,33 @@ struct DetalleCompra {
 };
 
 
+
+void adrian_limpiar();
+bool adrian_existeCliente(string ci);
+bool adrian_existeProveedor(string codigo);
+bool adrian_existeProducto(string codigo);
+int adrian_nuevaCompra();
+bool adrian_actualizarStock(char codigo[], int cantidad, float precio);
+void adrian_registrarCliente();
+void adrian_listarClientes();
+void adrian_buscarCliente();
+void adrian_modificarCliente();
+void adrian_eliminarCliente();
+void adrian_menuClientes();
+void adrian_registrarProveedor();
+void adrian_listarProveedores();
+void adrian_buscarProveedor();
+void adrian_modificarProveedor();
+void adrian_eliminarProveedor();
+void adrian_menuProveedores();
+void adrian_registrarCompra();
+void adrian_listarCompras();
+void adrian_detalleCompra();
 void adrian_buscarCompraPorNumero();
 void adrian_listarComprasPorProveedor();
 void adrian_listarComprasPorFecha();
 void adrian_reporteGeneralCompras();
-
+void adrian_menuCompras();
 
 
 void adrian_limpiar() {
