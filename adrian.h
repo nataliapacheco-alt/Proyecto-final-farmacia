@@ -521,8 +521,7 @@ void adrian_registrarCompra() {
             cin >> detalles[cantidadDetalles].precioCompraUnitario;
             adrian_limpiar();
 
-            if (detalles[cantidadDetalles].cantidadComprada > 0 &&
-                detalles[cantidadDetalles].precioCompraUnitario >= 0) {
+            if (detalles[cantidadDetalles].cantidadComprada > 0 &&detalles[cantidadDetalles].precioCompraUnitario >= 0) {
 
                 detalles[cantidadDetalles].numeroCompra = c.numeroCompra;
                 detalles[cantidadDetalles].subtotal =
