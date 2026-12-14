@@ -524,9 +524,7 @@ void adrian_registrarCompra() {
             if (detalles[cantidadDetalles].cantidadComprada > 0 &&detalles[cantidadDetalles].precioCompraUnitario >= 0) {
 
                 detalles[cantidadDetalles].numeroCompra = c.numeroCompra;
-                detalles[cantidadDetalles].subtotal =
-                    detalles[cantidadDetalles].cantidadComprada *
-                    detalles[cantidadDetalles].precioCompraUnitario;
+                detalles[cantidadDetalles].subtotal =detalles[cantidadDetalles].cantidadComprada *detalles[cantidadDetalles].precioCompraUnitario;
 
                 c.total = c.total + detalles[cantidadDetalles].subtotal;
                 cantidadDetalles++;
