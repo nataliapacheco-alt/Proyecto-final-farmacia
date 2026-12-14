@@ -469,6 +469,9 @@ void adrian_menuProveedores() {
 bool adrian_actualizarStock(char codigo[], int cantidad, float precio) {
     Producto p;
     fstream archivo("PRODUCTOS.BIN", ios::binary | ios::in | ios::out);
+    if (!archivo) {
+        return false;
+    }
 
     while (archivo.read((char*)&p, sizeof(Producto))) {
         if (string(p.codigo) == codigo && p.eliminado == false) {
@@ -570,7 +573,11 @@ void adrian_registrarCompra() {
 
    
     for (int i = 0; i < cantidadDetalles; i++) {
-        adrian_actualizarStock(detalles[i].codigoProducto,detalles[i].cantidadComprada,detalles[i].precioCompraUnitario);
+        if (!adrian_actualizarStock(detalles[i].codigoProducto,detalles[i].cantidadComprada,detalles[i].precioCompraUnitario)) {
+
+            cout << "Error al actualizar el inventario." << endl;
+            return;
+        }
     }
 
     cout << endl << "Compra registrada correctamente." << endl;
