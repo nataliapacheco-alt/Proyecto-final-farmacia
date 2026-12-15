@@ -769,8 +769,7 @@ void adrian_reporteGeneralCompras() {
     cout << "Compra de mayor valor: Bs " << mayorCompra << endl;
 
     if (cantidadCompras > 0) {
-        cout << "Promedio por compra: Bs "
-             << totalCompras / cantidadCompras << endl;
+        cout << "Promedio por compra: Bs "<< totalCompras / cantidadCompras << endl;
     } else {
         cout << "No hay compras registradas." << endl;
     }
