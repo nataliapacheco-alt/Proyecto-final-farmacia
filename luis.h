@@ -31,7 +31,7 @@ const int LUIS_MAX_CARRITO = 100;
 const int LUIS_MAX_RANKING = 500;
 
 
-// funciones auxiliares para trabajar con arreglos de caracteres
+
 
 
 bool luis_mismosTextos(const char a[], const char b[]) {
@@ -96,7 +96,7 @@ void luis_registrarMovimiento(const char tipo[], const char dato[]) {
 }
 
 
-// busquedas en los archivos compartidos de productos y clientes
+
 
 
 bool luis_buscarProductoActivo(const char codigo[], Producto &productoEncontrado) {
@@ -159,7 +159,6 @@ int luis_mostrarProductosCoincidentes(const char criterio[]) {
 }
 
 
-// actualización del inventario
 
 
 bool luis_actualizarStockPorCompra(const char codigoProducto[], int cantidadComprada,
@@ -228,7 +227,7 @@ bool luis_descontarStockPorVenta(const ItemCarrito carrito[], int cantidadItems)
     return todosActualizados;
 }
 
-// numeracion de ventas y manejo del carrito temporal
+
 
 
 int luis_siguienteNumeroVenta() {
@@ -282,7 +281,6 @@ double luis_mostrarCarrito(const ItemCarrito carrito[], int cantidadItems) {
 }
 
 
-// generacion de la factura de venta en un archivo de texto
 
 
 void luis_generarFacturaTXT(const Venta &venta, const Cliente &cliente,
@@ -491,9 +489,7 @@ void luis_registrarVenta() {
     cout << "Metodo de pago: ";
     cin >> venta.metodoPago;
     venta.totalVenta = totalVenta;
-
-    // abrimos los dos archivos antes de modificar el inventario
-    ofstream archivoVenta("VENTAS.BIN", ios::binary | ios::app);
+   ofstream archivoVenta("VENTAS.BIN", ios::binary | ios::app);
     ofstream archivoDetalle("DETALLEVENTA.BIN", ios::binary | ios::app);
     if (!archivoVenta.is_open() || !archivoDetalle.is_open()) {
         cout << "No se pudieron abrir los archivos para guardar la venta." << endl;
@@ -686,7 +682,7 @@ void luis_reporteProductosMasVendidos() {
         archivoDetalle.close();
     }
 
-    // ordenamiento burbuja: de mayor a menor cantidad de unidades vendidas
+ 
     for (int i = 0; i < cantidadRanking - 1; i++) {
         for (int j = 0; j < cantidadRanking - 1 - i; j++) {
             if (ranking[j].unidades < ranking[j + 1].unidades) {
