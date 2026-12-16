@@ -357,7 +357,6 @@ void luis_generarFacturaTXT(const Venta &venta, const Cliente &cliente,
 }
 
 
-// registro de una venta con carrito temporal
 
 
 void luis_registrarVenta() {
