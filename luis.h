@@ -522,7 +522,7 @@ void luis_registrarVenta() {
     cout << "Venta #" << venta.numeroVenta << " registrada con exito." << endl;
 }
 
-// reportes
+
 
 
 void luis_reporteGeneralInventario() {
