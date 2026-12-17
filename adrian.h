@@ -1,3 +1,4 @@
+
 #ifndef ADRIAN_H
 #define ADRIAN_H
 
@@ -8,11 +9,6 @@
 #include "estructuras.h"
 
 using namespace std;
-
-
-
-
-
 
 void adrian_limpiar();
 bool adrian_existeCliente(string ci);
@@ -48,43 +44,53 @@ void adrian_limpiar() {
 
 bool adrian_existeCliente(string ci) {
     Cliente c;
+    bool existe = false;
+
     ifstream archivo("CLIENTES.BIN", ios::binary);
 
-    while (archivo.read((char*)&c, sizeof(Cliente))) {
+    while (archivo.read((char*)&c, sizeof(Cliente)) && existe == false) {
         if (string(c.ci) == ci && c.eliminado == false) {
-            return true;
+            existe = true;
         }
     }
-    return false;
+
+    return existe;
 }
 
 bool adrian_existeProveedor(string codigo) {
     Proveedor p;
+    bool existe = false;
+
     ifstream archivo("PROVEEDORES.BIN", ios::binary);
 
-    while (archivo.read((char*)&p, sizeof(Proveedor))) {
+    while (archivo.read((char*)&p, sizeof(Proveedor)) && existe == false) {
         if (string(p.codigo) == codigo && p.eliminado == false) {
-            return true;
+            existe = true;
         }
     }
-    return false;
+
+    return existe;
 }
 
 bool adrian_existeProducto(string codigo) {
     Producto p;
+    bool existe = false;
+
     ifstream archivo("PRODUCTOS.BIN", ios::binary);
 
-    while (archivo.read((char*)&p, sizeof(Producto))) {
+    while (archivo.read((char*)&p, sizeof(Producto)) && existe == false) {
         if (string(p.codigo) == codigo && p.eliminado == false) {
-            return true;
+            existe = true;
         }
     }
-    return false;
+
+    return existe;
 }
 
 int adrian_nuevaCompra() {
     Compra c;
     int mayor = 0;
+
     ifstream archivo("COMPRAS.BIN", ios::binary);
 
     while (archivo.read((char*)&c, sizeof(Compra))) {
@@ -92,9 +98,9 @@ int adrian_nuevaCompra() {
             mayor = c.numeroCompra;
         }
     }
+
     return mayor + 1;
 }
-
 
 
 void adrian_registrarCliente() {
@@ -106,35 +112,37 @@ void adrian_registrarCliente() {
 
     if (adrian_existeCliente(c.ci)) {
         cout << "Ya existe un cliente con esa CI." << endl;
-        return;
-    }
-
-    cout << "Nombres: ";
-    cin.getline(c.nombres, 40);
-    cout << "Apellidos: ";
-    cin.getline(c.apellidos, 40);
-    cout << "Telefono: ";
-    cin.getline(c.telefono, 20);
-    cout << "Direccion: ";
-    cin.getline(c.direccion, 80);
-
-    c.eliminado = false;
-
-    ofstream archivo("CLIENTES.BIN", ios::binary | ios::app);
-    if (archivo) {
-        archivo.write((char*)&c, sizeof(Cliente));
-        cout << "Cliente registrado." << endl;
     } else {
-        cout << "Error al abrir CLIENTES.BIN." << endl;
+        cout << "Nombres: ";
+        cin.getline(c.nombres, 40);
+        cout << "Apellidos: ";
+        cin.getline(c.apellidos, 40);
+        cout << "Telefono: ";
+        cin.getline(c.telefono, 20);
+        cout << "Direccion: ";
+        cin.getline(c.direccion, 80);
+
+        c.eliminado = false;
+
+        ofstream archivo("CLIENTES.BIN", ios::binary | ios::app);
+
+        if (archivo) {
+            archivo.write((char*)&c, sizeof(Cliente));
+            cout << "Cliente registrado." << endl;
+        } else {
+            cout << "Error al abrir CLIENTES.BIN." << endl;
+        }
     }
 }
 
 void adrian_listarClientes() {
     Cliente c;
     bool encontrado = false;
+
     ifstream archivo("CLIENTES.BIN", ios::binary);
 
     cout << endl << "--- CLIENTES REGISTRADOS ---" << endl;
+
     while (archivo.read((char*)&c, sizeof(Cliente))) {
         if (c.eliminado == false) {
             encontrado = true;
@@ -159,6 +167,7 @@ void adrian_buscarCliente() {
     getline(cin, ci);
 
     ifstream archivo("CLIENTES.BIN", ios::binary);
+
     while (archivo.read((char*)&c, sizeof(Cliente))) {
         if (string(c.ci) == ci && c.eliminado == false) {
             encontrado = true;
@@ -184,7 +193,7 @@ void adrian_modificarCliente() {
 
     fstream archivo("CLIENTES.BIN", ios::binary | ios::in | ios::out);
 
-    while (archivo.read((char*)&c, sizeof(Cliente))) {
+    while (archivo.read((char*)&c, sizeof(Cliente)) && encontrado == false) {
         if (string(c.ci) == ci && c.eliminado == false) {
             encontrado = true;
 
@@ -199,8 +208,8 @@ void adrian_modificarCliente() {
 
             archivo.seekp(-sizeof(Cliente), ios::cur);
             archivo.write((char*)&c, sizeof(Cliente));
+
             cout << "Cliente modificado." << endl;
-            return;
         }
     }
 
@@ -219,15 +228,15 @@ void adrian_eliminarCliente() {
 
     fstream archivo("CLIENTES.BIN", ios::binary | ios::in | ios::out);
 
-    while (archivo.read((char*)&c, sizeof(Cliente))) {
+    while (archivo.read((char*)&c, sizeof(Cliente)) && encontrado == false) {
         if (string(c.ci) == ci && c.eliminado == false) {
             encontrado = true;
             c.eliminado = true;
 
             archivo.seekp(-sizeof(Cliente), ios::cur);
             archivo.write((char*)&c, sizeof(Cliente));
+
             cout << "Cliente eliminado." << endl;
-            return;
         }
     }
 
@@ -248,6 +257,7 @@ void adrian_menuClientes() {
         cout << "5. Eliminar" << endl;
         cout << "0. Volver" << endl;
         cout << "Opcion: ";
+
         cin >> opcion;
         adrian_limpiar();
 
@@ -260,8 +270,10 @@ void adrian_menuClientes() {
             case 0: break;
             default: cout << "Opcion incorrecta." << endl;
         }
+
     } while (opcion != 0);
 }
+
 
 void adrian_registrarProveedor() {
     Proveedor p;
@@ -272,33 +284,35 @@ void adrian_registrarProveedor() {
 
     if (adrian_existeProveedor(p.codigo)) {
         cout << "Ya existe ese proveedor." << endl;
-        return;
-    }
-
-    cout << "Nombre o razon social: ";
-    cin.getline(p.nombre, 60);
-    cout << "Telefono: ";
-    cin.getline(p.telefono, 20);
-    cout << "Direccion: ";
-    cin.getline(p.direccion, 80);
-
-    p.eliminado = false;
-
-    ofstream archivo("PROVEEDORES.BIN", ios::binary | ios::app);
-    if (archivo) {
-        archivo.write((char*)&p, sizeof(Proveedor));
-        cout << "Proveedor registrado." << endl;
     } else {
-        cout << "Error al abrir PROVEEDORES.BIN." << endl;
+        cout << "Nombre o razon social: ";
+        cin.getline(p.nombre, 60);
+        cout << "Telefono: ";
+        cin.getline(p.telefono, 20);
+        cout << "Direccion: ";
+        cin.getline(p.direccion, 80);
+
+        p.eliminado = false;
+
+        ofstream archivo("PROVEEDORES.BIN", ios::binary | ios::app);
+
+        if (archivo) {
+            archivo.write((char*)&p, sizeof(Proveedor));
+            cout << "Proveedor registrado." << endl;
+        } else {
+            cout << "Error al abrir PROVEEDORES.BIN." << endl;
+        }
     }
 }
 
 void adrian_listarProveedores() {
     Proveedor p;
     bool encontrado = false;
+
     ifstream archivo("PROVEEDORES.BIN", ios::binary);
 
     cout << endl << "--- PROVEEDORES REGISTRADOS ---" << endl;
+
     while (archivo.read((char*)&p, sizeof(Proveedor))) {
         if (p.eliminado == false) {
             encontrado = true;
@@ -323,6 +337,7 @@ void adrian_buscarProveedor() {
     getline(cin, codigo);
 
     ifstream archivo("PROVEEDORES.BIN", ios::binary);
+
     while (archivo.read((char*)&p, sizeof(Proveedor))) {
         if (string(p.codigo) == codigo && p.eliminado == false) {
             encontrado = true;
@@ -348,7 +363,7 @@ void adrian_modificarProveedor() {
 
     fstream archivo("PROVEEDORES.BIN", ios::binary | ios::in | ios::out);
 
-    while (archivo.read((char*)&p, sizeof(Proveedor))) {
+    while (archivo.read((char*)&p, sizeof(Proveedor)) && encontrado == false) {
         if (string(p.codigo) == codigo && p.eliminado == false) {
             encontrado = true;
 
@@ -361,8 +376,8 @@ void adrian_modificarProveedor() {
 
             archivo.seekp(-sizeof(Proveedor), ios::cur);
             archivo.write((char*)&p, sizeof(Proveedor));
+
             cout << "Proveedor modificado." << endl;
-            return;
         }
     }
 
@@ -381,15 +396,15 @@ void adrian_eliminarProveedor() {
 
     fstream archivo("PROVEEDORES.BIN", ios::binary | ios::in | ios::out);
 
-    while (archivo.read((char*)&p, sizeof(Proveedor))) {
+    while (archivo.read((char*)&p, sizeof(Proveedor)) && encontrado == false) {
         if (string(p.codigo) == codigo && p.eliminado == false) {
             encontrado = true;
             p.eliminado = true;
 
             archivo.seekp(-sizeof(Proveedor), ios::cur);
             archivo.write((char*)&p, sizeof(Proveedor));
+
             cout << "Proveedor eliminado." << endl;
-            return;
         }
     }
 
@@ -410,6 +425,7 @@ void adrian_menuProveedores() {
         cout << "5. Eliminar" << endl;
         cout << "0. Volver" << endl;
         cout << "Opcion: ";
+
         cin >> opcion;
         adrian_limpiar();
 
@@ -422,28 +438,34 @@ void adrian_menuProveedores() {
             case 0: break;
             default: cout << "Opcion incorrecta." << endl;
         }
+
     } while (opcion != 0);
 }
 
+
 bool adrian_actualizarStock(char codigo[], int cantidad, float precio) {
     Producto p;
+    bool actualizado = false;
+
     fstream archivo("PRODUCTOS.BIN", ios::binary | ios::in | ios::out);
-    if (!archivo) {
-        return false;
-    }
 
-    while (archivo.read((char*)&p, sizeof(Producto))) {
-        if (string(p.codigo) == codigo && p.eliminado == false) {
-            p.cantidad = p.cantidad + cantidad;
-            p.precioCompra = precio;
+    if (archivo) {
+        while (archivo.read((char*)&p, sizeof(Producto)) && actualizado == false) {
+            if (string(p.codigo) == codigo && p.eliminado == false) {
+                p.cantidad = p.cantidad + cantidad;
+                p.precioCompra = precio;
 
-            archivo.seekp(-sizeof(Producto), ios::cur);
-            archivo.write((char*)&p, sizeof(Producto));
-            return true;
+                archivo.seekp(-sizeof(Producto), ios::cur);
+                archivo.write((char*)&p, sizeof(Producto));
+
+                actualizado = true;
+            }
         }
     }
-    return false;
+
+    return actualizado;
 }
+
 
 void adrian_registrarCompra() {
     Compra c;
@@ -457,89 +479,95 @@ void adrian_registrarCompra() {
 
     if (adrian_existeProveedor(c.codigoProveedor) == false) {
         cout << "El proveedor no existe." << endl;
-        return;
-    }
+    } else {
+        c.numeroCompra = adrian_nuevaCompra();
 
-    c.numeroCompra = adrian_nuevaCompra();
+        cout << "Fecha de compra (DD/MM/AAAA): ";
+        cin.getline(c.fechaCompra, 15);
 
-    cout << "Fecha de compra (DD/MM/AAAA): ";
-    cin.getline(c.fechaCompra, 15);
+        c.total = 0;
 
-    c.total = 0;
+        do {
+            cout << endl << "Codigo del producto: ";
+            cin.getline(detalles[cantidadDetalles].codigoProducto, 15);
 
-    do {
-        cout << endl << "Codigo del producto: ";
-        cin.getline(detalles[cantidadDetalles].codigoProducto, 15);
-
-        if (adrian_existeProducto(detalles[cantidadDetalles].codigoProducto) == false) {
-            cout << "El producto no existe." << endl;
-        } else {
-            cout << "Cantidad comprada: ";
-            cin >> detalles[cantidadDetalles].cantidadComprada;
-            cout << "Precio de compra unitario: ";
-            cin >> detalles[cantidadDetalles].precioCompraUnitario;
-            adrian_limpiar();
-
-            if (detalles[cantidadDetalles].cantidadComprada > 0 &&detalles[cantidadDetalles].precioCompraUnitario >= 0) {
-
-                detalles[cantidadDetalles].numeroCompra = c.numeroCompra;
-                detalles[cantidadDetalles].subtotal =detalles[cantidadDetalles].cantidadComprada *detalles[cantidadDetalles].precioCompraUnitario;
-
-                c.total = c.total + detalles[cantidadDetalles].subtotal;
-                cantidadDetalles++;
-
-                cout << "Producto agregado." << endl;
+            if (adrian_existeProducto(detalles[cantidadDetalles].codigoProducto) == false) {
+                cout << "El producto no existe." << endl;
             } else {
-                cout << "Cantidad o precio incorrecto." << endl;
+                cout << "Cantidad comprada: ";
+                cin >> detalles[cantidadDetalles].cantidadComprada;
+
+                cout << "Precio de compra unitario: ";
+                cin >> detalles[cantidadDetalles].precioCompraUnitario;
+
+                adrian_limpiar();
+
+                if (detalles[cantidadDetalles].cantidadComprada > 0 && detalles[cantidadDetalles].precioCompraUnitario >= 0) {
+
+                    detalles[cantidadDetalles].numeroCompra = c.numeroCompra;
+
+                    detalles[cantidadDetalles].subtotal =detalles[cantidadDetalles].cantidadComprada *detalles[cantidadDetalles].precioCompraUnitario;
+
+                    c.total = c.total + detalles[cantidadDetalles].subtotal;
+
+                    cantidadDetalles++;
+
+                    cout << "Producto agregado." << endl;
+                } else {
+                    cout << "Cantidad o precio incorrecto." << endl;
+                }
+            }
+
+            if (cantidadDetalles < 50) {
+                cout << "Desea agregar otro producto? (S/N): ";
+                cin >> respuesta;
+                adrian_limpiar();
+            } else {
+                cout << "Se alcanzo el limite de 50 productos por compra." << endl;
+                respuesta = 'N';
+            }
+
+        } while ((respuesta == 'S' || respuesta == 's') && cantidadDetalles < 50);
+
+        if (cantidadDetalles == 0) {
+            cout << "No se registro la compra porque no tiene productos." << endl;
+        } else {
+            ofstream archivoCompra("COMPRAS.BIN", ios::binary | ios::app);
+            ofstream archivoDetalle("DETALLECOMPRA.BIN", ios::binary | ios::app);
+
+            if (!archivoCompra || !archivoDetalle) {
+                cout << "Error al abrir los archivos de compras." << endl;
+            } else {
+                archivoCompra.write((char*)&c, sizeof(Compra));
+
+                for (int i = 0; i < cantidadDetalles; i++) {
+                    archivoDetalle.write((char*)&detalles[i], sizeof(DetalleCompra));
+                }
+
+                archivoCompra.close();
+                archivoDetalle.close();
+
+                bool inventarioActualizado = true;
+
+                for (int i = 0; i < cantidadDetalles; i++) {
+                    if (adrian_actualizarStock(detalles[i].codigoProducto,detalles[i].cantidadComprada,detalles[i].precioCompraUnitario) == false) {
+
+                        inventarioActualizado = false;
+                    }
+                }
+
+                if (inventarioActualizado == false) {
+                    cout << "Error al actualizar el inventario." << endl;
+                } else {
+                    cout << endl << "Compra registrada correctamente." << endl;
+                    cout << "Numero de compra: " << c.numeroCompra << endl;
+                    cout << "Total: Bs " << c.total << endl;
+                }
             }
         }
-
-        if (cantidadDetalles < 50) {
-            cout << "Desea agregar otro producto? (S/N): ";
-            cin >> respuesta;
-            adrian_limpiar();
-        } else {
-            cout << "Se alcanzo el limite de 50 productos por compra." << endl;
-            respuesta = 'N';
-        }
-
-    } while ((respuesta == 'S' || respuesta == 's') && cantidadDetalles < 50);
-
-    if (cantidadDetalles == 0) {
-        cout << "No se registro la compra porque no tiene productos." << endl;
-        return;
     }
-
-    ofstream archivoCompra("COMPRAS.BIN", ios::binary | ios::app);
-    ofstream archivoDetalle("DETALLECOMPRA.BIN", ios::binary | ios::app);
-
-    if (!archivoCompra || !archivoDetalle) {
-        cout << "Error al abrir los archivos de compras." << endl;
-        return;
-    }
-
-    archivoCompra.write((char*)&c, sizeof(Compra));
-
-    for (int i = 0; i < cantidadDetalles; i++) {
-        archivoDetalle.write((char*)&detalles[i], sizeof(DetalleCompra));
-    }
-
-    archivoCompra.close();
-    archivoDetalle.close();
-
-   
-    for (int i = 0; i < cantidadDetalles; i++) {
-        if (!adrian_actualizarStock(detalles[i].codigoProducto,detalles[i].cantidadComprada,detalles[i].precioCompraUnitario)) {
-
-            cout << "Error al actualizar el inventario." << endl;
-            return;
-        }
-    }
-
-    cout << endl << "Compra registrada correctamente." << endl;
-    cout << "Numero de compra: " << c.numeroCompra << endl;
-    cout << "Total: Bs " << c.total << endl;
 }
+
 
 void adrian_listarCompras() {
     Compra c;
@@ -552,11 +580,13 @@ void adrian_listarCompras() {
 
     while (archivo.read((char*)&c, sizeof(Compra))) {
         encontrado = true;
+
         cout << endl << "Numero de compra: " << c.numeroCompra;
         cout << endl << "Codigo del proveedor: " << c.codigoProveedor;
 
         ifstream archivoProveedor("PROVEEDORES.BIN", ios::binary);
         bool proveedorEncontrado = false;
+
         while (archivoProveedor.read((char*)&p, sizeof(Proveedor)) && proveedorEncontrado == false) {
             if (string(p.codigo) == c.codigoProveedor) {
                 cout << endl << "Proveedor: " << p.nombre;
@@ -573,6 +603,7 @@ void adrian_listarCompras() {
     }
 }
 
+
 void adrian_detalleCompra() {
     int numero;
     Compra c;
@@ -586,6 +617,7 @@ void adrian_detalleCompra() {
     adrian_limpiar();
 
     ifstream archivoCompra("COMPRAS.BIN", ios::binary);
+
     while (archivoCompra.read((char*)&c, sizeof(Compra)) && existe == false) {
         if (c.numeroCompra == numero) {
             existe = true;
@@ -594,36 +626,40 @@ void adrian_detalleCompra() {
 
     if (existe == false) {
         cout << "Compra no encontrada." << endl;
-        return;
-    }
+    } else {
+        cout << endl << "--- DETALLE DE LA COMPRA ---" << endl;
 
-    cout << endl << "--- DETALLE DE LA COMPRA ---" << endl;
-    ifstream archivoDetalle("DETALLECOMPRA.BIN", ios::binary);
+        ifstream archivoDetalle("DETALLECOMPRA.BIN", ios::binary);
 
-    while (archivoDetalle.read((char*)&d, sizeof(DetalleCompra))) {
-        if (d.numeroCompra == numero) {
-            encontrado = true;
-            cout << endl << "Codigo del producto: " << d.codigoProducto;
+        while (archivoDetalle.read((char*)&d, sizeof(DetalleCompra))) {
+            if (d.numeroCompra == numero) {
+                encontrado = true;
 
-            ifstream archivoProducto("PRODUCTOS.BIN", ios::binary);
-            bool productoEncontrado = false;
-            while (archivoProducto.read((char*)&p, sizeof(Producto)) && productoEncontrado == false) {
-                if (string(p.codigo) == d.codigoProducto) {
-                    cout << endl << "Nombre: " << p.nombre;
-                    productoEncontrado = true;
+                cout << endl << "Codigo del producto: " << d.codigoProducto;
+
+                ifstream archivoProducto("PRODUCTOS.BIN", ios::binary);
+                bool productoEncontrado = false;
+
+                while (archivoProducto.read((char*)&p, sizeof(Producto)) && productoEncontrado == false) {
+                    if (string(p.codigo) == d.codigoProducto) {
+                        cout << endl << "Nombre: " << p.nombre;
+                        productoEncontrado = true;
+                    }
                 }
-            }
 
-            cout << endl << "Cantidad: " << d.cantidadComprada;
-            cout << endl << "Precio unitario: Bs " << d.precioCompraUnitario;
-            cout << endl << "Subtotal: Bs " << d.subtotal << endl;
+                cout << endl << "Cantidad: " << d.cantidadComprada;
+                cout << endl << "Precio unitario: Bs " << d.precioCompraUnitario;
+                cout << endl << "Subtotal: Bs " << d.subtotal << endl;
+            }
+        }
+
+        if (encontrado == false) {
+            cout << "No se encontraron detalles." << endl;
         }
     }
-
-    if (encontrado == false) {
-        cout << "No se encontraron detalles." << endl;
-    }
 }
+
+
 void adrian_buscarCompraPorNumero() {
     Compra c;
     int numero;
@@ -651,9 +687,10 @@ void adrian_buscarCompraPorNumero() {
         cout << "Compra no encontrada." << endl;
     }
 }
+
+
 void adrian_listarComprasPorProveedor() {
     Compra c;
-    Proveedor p;
     string codigo;
     bool encontrado = false;
 
@@ -678,6 +715,8 @@ void adrian_listarComprasPorProveedor() {
         cout << "No existen compras para ese proveedor." << endl;
     }
 }
+
+
 void adrian_listarComprasPorFecha() {
     Compra c;
     string fecha;
@@ -704,6 +743,8 @@ void adrian_listarComprasPorFecha() {
         cout << "No existen compras en esa fecha." << endl;
     }
 }
+
+
 void adrian_reporteGeneralCompras() {
     Compra c;
     int cantidadCompras = 0;
@@ -728,11 +769,12 @@ void adrian_reporteGeneralCompras() {
     cout << "Compra de mayor valor: Bs " << mayorCompra << endl;
 
     if (cantidadCompras > 0) {
-        cout << "Promedio por compra: Bs "<< totalCompras / cantidadCompras << endl;
+        cout << "Promedio por compra: Bs " << totalCompras / cantidadCompras << endl;
     } else {
         cout << "No hay compras registradas." << endl;
     }
 }
+
 
 void adrian_menuCompras() {
     int opcion;
@@ -748,6 +790,7 @@ void adrian_menuCompras() {
         cout << "7. Reporte general de compras" << endl;
         cout << "0. Volver" << endl;
         cout << "Opcion: ";
+
         cin >> opcion;
         adrian_limpiar();
 
@@ -762,6 +805,8 @@ void adrian_menuCompras() {
             case 0: break;
             default: cout << "Opcion incorrecta." << endl;
         }
+
     } while (opcion != 0);
 }
+
 #endif
