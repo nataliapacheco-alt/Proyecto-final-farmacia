@@ -10,21 +10,21 @@
 
 using namespace std;
 
-void registrarMovimiento(const string& operacion, const string& detalle);
+void registrarMovimiento(string operacion, string detalle);
 void registrarProducto();
 void listarProductos();
-void buscarProductoPorCodigo(const string& codigoBuscado);
-void buscarProductoPorNombre(const string& nombreBuscado);
-void modificarProducto(const string& codigoBuscado);
-void eliminarProductoLogico(const string& codigoBuscado);
+void buscarProductoPorCodigo(string codigoBuscado);
+void buscarProductoPorNombre(string nombreBuscado);
+void modificarProducto(string codigoBuscado);
+void eliminarProductoLogico(string codigoBuscado);
 void eliminarProductoFisico();
-void consultarCantidadDisponible(const string& codigoBuscado);
+void consultarCantidadDisponible(string codigoBuscado);
 void consultarFechasVencimiento();
 void consultarStockBajo(int limiteStock);
 void consultarProximosAVencer(int diaAct, int mesAct, int anioAct, int diasVentana);
 void menuProductos();
 
-void escribirBinario(ostream& archivo, const Producto& producto) {
+void escribirBinario(ostream& archivo, Producto& producto) {
     char buffer[sizeof(Producto)];
     memcpy(buffer, &producto, sizeof(Producto));
     archivo.write(buffer, sizeof(Producto));
@@ -40,7 +40,7 @@ bool leerBinario(istream& archivo, Producto& producto) {
     return true;
 }
 
-void registrarMovimiento(const string& operacion, const string& detalle) {
+void registrarMovimiento(string operacion, string detalle) {
     ofstream archivo("MOVIMIENTOS.TXT", ios::app);
     if (archivo.is_open()) {
         archivo << operacion << "," << detalle << endl;
@@ -48,14 +48,14 @@ void registrarMovimiento(const string& operacion, const string& detalle) {
     }
 }
 
-string leerLinea(const string& mensaje) {
+string leerLinea(string mensaje) {
     cout << mensaje;
     string texto;
     getline(cin, texto);
     return texto;
 }
 
-bool convertirEntero(const string& texto, int& valor) {
+bool convertirEntero(string texto, int& valor) {
     if (texto.empty()) {
         return false;
     }
@@ -98,7 +98,7 @@ bool convertirEntero(const string& texto, int& valor) {
     return true;
 }
 
-bool convertirFlotante(const string& texto, float& valor) {
+bool convertirFlotante(string texto, float& valor) {
     if (texto.empty()) {
         return false;
     }
@@ -148,7 +148,7 @@ bool convertirFlotante(const string& texto, float& valor) {
     return true;
 }
 
-string leerTextoValidado(const string& mensaje, int maxLongitud, bool obligatorio) {
+string leerTextoValidado(string mensaje, int maxLongitud, bool obligatorio) {
     string texto;
     bool valido = false;
 
@@ -167,7 +167,7 @@ string leerTextoValidado(const string& mensaje, int maxLongitud, bool obligatori
     return texto;
 }
 
-int leerEnteroValidado(const string& mensaje, int minimo, int maximo) {
+int leerEnteroValidado(string mensaje, int minimo, int maximo) {
     int valor = 0;
     bool valido = false;
 
@@ -185,7 +185,7 @@ int leerEnteroValidado(const string& mensaje, int minimo, int maximo) {
     return valor;
 }
 
-float leerFlotanteValidado(const string& mensaje, float minimo, float maximo) {
+float leerFlotanteValidado(string mensaje, float minimo, float maximo) {
     float valor = 0.0f;
     bool valido = false;
 
@@ -203,7 +203,7 @@ float leerFlotanteValidado(const string& mensaje, float minimo, float maximo) {
     return valor;
 }
 
-bool existeCodigo(const string& codigo) {
+bool existeCodigo(string codigo) {
     ifstream archivo("PRODUCTOS.BIN", ios::binary | ios::in);
     if (!archivo.is_open()) {
         return false;
@@ -262,166 +262,160 @@ void registrarProducto() {
     int mes = leerEnteroValidado("Mes de vencimiento (1-12): ", 1, 12);
     int anio = leerEnteroValidado("Anio de vencimiento (2000-2100): ", 2000, 2100);
 
-   
+
     sprintf(producto.fechaVencimiento, "%04d-%02d-%02d", anio, mes, dia);
 
     ofstream archivo("PRODUCTOS.BIN", ios::binary | ios::app);
     if (!archivo.is_open()) {
         cout << "No se pudo abrir PRODUCTOS.BIN para guardar el producto." << endl;
-        return;
+    } else {
+        escribirBinario(archivo, producto);
+        archivo.close();
+        registrarMovimiento("Registro", producto.codigo);
+
+        cout << "Producto registrado: " << producto.nombre
+             << " (" << producto.codigo << "), stock " << producto.cantidad << "." << endl;
     }
-
-    escribirBinario(archivo, producto);
-    archivo.close();
-    registrarMovimiento("Registro", producto.codigo);
-
-    cout << "Producto registrado: " << producto.nombre
-         << " (" << producto.codigo << "), stock " << producto.cantidad << "." << endl;
 }
 
 void listarProductos() {
     ifstream archivo("PRODUCTOS.BIN", ios::binary | ios::in);
     if (!archivo.is_open()) {
         cout << "No se pudo abrir PRODUCTOS.BIN" << endl;
-        return;
-    }
+    } else {
+        Producto producto;
+        bool hay = false;
+        cout << "Codigo\tNombre\tCategoria\tDescripcion\tPrecioCompra\tPrecioVenta\tStock\tVencimiento" << endl;
 
-    Producto producto;
-    bool hay = false;
-    cout << "Codigo\tNombre\tCategoria\tDescripcion\tPrecioCompra\tPrecioVenta\tStock\tVencimiento" << endl;
-
-    while (leerBinario(archivo, producto)) {
-        if (!producto.eliminado) {
-            hay = true;
-            cout << producto.codigo << "\t" << producto.nombre << "\t"
-                 << producto.categoria << "\t" << producto.descripcion << "\t"
-                 << producto.precioCompra << "\t" << producto.precioVenta << "\t"
-                 << producto.cantidad << "\t" << producto.fechaVencimiento << endl;
+        while (leerBinario(archivo, producto)) {
+            if (!producto.eliminado) {
+                hay = true;
+                cout << producto.codigo << "\t" << producto.nombre << "\t"
+                     << producto.categoria << "\t" << producto.descripcion << "\t"
+                     << producto.precioCompra << "\t" << producto.precioVenta << "\t"
+                     << producto.cantidad << "\t" << producto.fechaVencimiento << endl;
+            }
         }
-    }
 
-    archivo.close();
-    if (!hay) {
-        cout << "No hay productos activos registrados." << endl;
+        archivo.close();
+        if (!hay) {
+            cout << "No hay productos activos registrados." << endl;
+        }
     }
 }
 
-void buscarProductoPorCodigo(const string& codigoBuscado) {
+void buscarProductoPorCodigo(string codigoBuscado) {
     ifstream archivo("PRODUCTOS.BIN", ios::binary | ios::in);
     if (!archivo.is_open()) {
         cout << "No se pudo abrir PRODUCTOS.BIN" << endl;
-        return;
-    }
+    } else {
+        Producto producto;
+        bool encontrado = false;
 
-    Producto producto;
-    bool encontrado = false;
-
-    while (!encontrado && leerBinario(archivo, producto)) {
-        if (string(producto.codigo) == codigoBuscado && !producto.eliminado) {
-            cout << "Producto encontrado: " << producto.nombre
-                 << " | PrecioVenta: " << producto.precioVenta
-                 << " | Stock: " << producto.cantidad << endl;
-            encontrado = true;
+        while (!encontrado && leerBinario(archivo, producto)) {
+            if (string(producto.codigo) == codigoBuscado && !producto.eliminado) {
+                cout << "Producto encontrado: " << producto.nombre
+                     << " | PrecioVenta: " << producto.precioVenta
+                     << " | Stock: " << producto.cantidad << endl;
+                encontrado = true;
+            }
         }
-    }
 
-    archivo.close();
-    if (!encontrado) {
-        cout << "Producto no encontrado: " << codigoBuscado << endl;
+        archivo.close();
+        if (!encontrado) {
+            cout << "Producto no encontrado: " << codigoBuscado << endl;
+        }
     }
 }
 
-void buscarProductoPorNombre(const string& nombreBuscado) {
+void buscarProductoPorNombre(string nombreBuscado) {
     ifstream archivo("PRODUCTOS.BIN", ios::binary | ios::in);
     if (!archivo.is_open()) {
         cout << "No se pudo abrir PRODUCTOS.BIN" << endl;
-        return;
-    }
+    } else {
+        Producto producto;
+        bool encontrado = false;
 
-    Producto producto;
-    bool encontrado = false;
-
-    while (!encontrado && leerBinario(archivo, producto)) {
-        string nombreProducto(producto.nombre);
-        if (!producto.eliminado && !nombreProducto.empty() &&
-            nombreProducto.find(nombreBuscado) != string::npos) {
-            cout << "Producto encontrado por nombre: " << producto.nombre << endl;
-            encontrado = true;
+        while (!encontrado && leerBinario(archivo, producto)) {
+            string nombreProducto(producto.nombre);
+            if (!producto.eliminado && !nombreProducto.empty() &&
+                nombreProducto.find(nombreBuscado) != string::npos) {
+                cout << "Producto encontrado por nombre: " << producto.nombre << endl;
+                encontrado = true;
+            }
         }
-    }
 
-    archivo.close();
-    if (!encontrado) {
-        cout << "Producto no encontrado por nombre: " << nombreBuscado << endl;
+        archivo.close();
+        if (!encontrado) {
+            cout << "Producto no encontrado por nombre: " << nombreBuscado << endl;
+        }
     }
 }
 
-void modificarProducto(const string& codigoBuscado) {
+void modificarProducto(string codigoBuscado) {
     fstream archivo("PRODUCTOS.BIN", ios::binary | ios::in | ios::out);
     if (!archivo.is_open()) {
         cout << "No se pudo abrir PRODUCTOS.BIN para modificar" << endl;
-        return;
-    }
+    } else {
+        Producto producto;
+        bool encontrado = false;
 
-    Producto producto;
-    bool encontrado = false;
+        while (!encontrado && leerBinario(archivo, producto)) {
+            if (string(producto.codigo) == codigoBuscado) {
+                encontrado = true;
+                if (producto.eliminado) {
+                    cout << "El producto " << producto.codigo << " esta eliminado; no se puede modificar." << endl;
+                } else {
+                    cout << endl << "Producto encontrado: " << producto.nombre << " (" << producto.codigo << ")" << endl;
+                    cout << "Actual -> precioCompra=" << producto.precioCompra
+                         << ", precioVenta=" << producto.precioVenta
+                         << ", stock=" << producto.cantidad << endl;
 
-    while (!encontrado && leerBinario(archivo, producto)) {
-        if (string(producto.codigo) == codigoBuscado) {
-            encontrado = true;
-            if (producto.eliminado) {
-                cout << "El producto " << producto.codigo << " esta eliminado; no se puede modificar." << endl;
-            } else {
-                cout << endl << "Producto encontrado: " << producto.nombre << " (" << producto.codigo << ")" << endl;
-                cout << "Actual -> precioCompra=" << producto.precioCompra
-                     << ", precioVenta=" << producto.precioVenta
-                     << ", stock=" << producto.cantidad << endl;
+                    producto.precioCompra = leerFlotanteValidado("Nuevo precio de compra: ", 0.0f, 1000000.0f);
+                    producto.precioVenta = leerFlotanteValidado("Nuevo precio de venta: ", 0.0f, 1000000.0f);
+                    producto.cantidad = leerEnteroValidado("Nueva cantidad disponible: ", 0, 1000000);
 
-                producto.precioCompra = leerFlotanteValidado("Nuevo precio de compra: ", 0.0f, 1000000.0f);
-                producto.precioVenta = leerFlotanteValidado("Nuevo precio de venta: ", 0.0f, 1000000.0f);
-                producto.cantidad = leerEnteroValidado("Nueva cantidad disponible: ", 0, 1000000);
-
-                archivo.seekp(-(long)sizeof(Producto), ios::cur);
-                escribirBinario(archivo, producto);
-                registrarMovimiento("Modificacion", producto.codigo);
-                cout << "Producto modificado: " << producto.nombre
-                     << " (precioCompra " << producto.precioCompra
-                     << ", precioVenta " << producto.precioVenta
-                     << ", stock " << producto.cantidad << ")." << endl;
+                    archivo.seekp(-(long)sizeof(Producto), ios::cur);
+                    escribirBinario(archivo, producto);
+                    registrarMovimiento("Modificacion", producto.codigo);
+                    cout << "Producto modificado: " << producto.nombre
+                         << " (precioCompra " << producto.precioCompra
+                         << ", precioVenta " << producto.precioVenta
+                         << ", stock " << producto.cantidad << ")." << endl;
+                }
             }
         }
-    }
 
-    archivo.close();
-    if (!encontrado) {
-        cout << "Producto no encontrado para modificar: " << codigoBuscado << endl;
+        archivo.close();
+        if (!encontrado) {
+            cout << "Producto no encontrado para modificar: " << codigoBuscado << endl;
+        }
     }
 }
 
-void eliminarProductoLogico(const string& codigoBuscado) {
+void eliminarProductoLogico(string codigoBuscado) {
     fstream archivo("PRODUCTOS.BIN", ios::binary | ios::in | ios::out);
     if (!archivo.is_open()) {
         cout << "No se pudo abrir PRODUCTOS.BIN para eliminar logicamente" << endl;
-        return;
-    }
+    } else {
+        Producto producto;
+        bool encontrado = false;
 
-    Producto producto;
-    bool encontrado = false;
-
-    while (!encontrado && leerBinario(archivo, producto)) {
-        if (string(producto.codigo) == codigoBuscado && !producto.eliminado) {
-            encontrado = true;
-            producto.eliminado = true;
-            archivo.seekp(-(long)sizeof(Producto), ios::cur);
-            escribirBinario(archivo, producto);
-            registrarMovimiento("BajaLogica", producto.codigo);
-            cout << "Producto eliminado logicamente: " << producto.codigo << endl;
+        while (!encontrado && leerBinario(archivo, producto)) {
+            if (string(producto.codigo) == codigoBuscado && !producto.eliminado) {
+                encontrado = true;
+                producto.eliminado = true;
+                archivo.seekp(-(long)sizeof(Producto), ios::cur);
+                escribirBinario(archivo, producto);
+                registrarMovimiento("BajaLogica", producto.codigo);
+                cout << "Producto eliminado logicamente: " << producto.codigo << endl;
+            }
         }
-    }
 
-    archivo.close();
-    if (!encontrado) {
-        cout << "Producto no encontrado para eliminar: " << codigoBuscado << endl;
+        archivo.close();
+        if (!encontrado) {
+            cout << "Producto no encontrado para eliminar: " << codigoBuscado << endl;
+        }
     }
 }
 
@@ -429,52 +423,49 @@ void eliminarProductoFisico() {
     ifstream original("PRODUCTOS.BIN", ios::binary | ios::in);
     if (!original.is_open()) {
         cout << "No se pudo abrir PRODUCTOS.BIN para compactar" << endl;
-        return;
-    }
+    } else {
+        ofstream temporal("TEMP.BIN", ios::binary | ios::out | ios::trunc);
+        if (!temporal.is_open()) {
+            cout << "No se pudo crear TEMP.BIN para compactar" << endl;
+            original.close();
+        } else {
+            Producto producto;
+            while (leerBinario(original, producto)) {
+                if (!producto.eliminado) {
+                    escribirBinario(temporal, producto);
+                }
+            }
 
-    ofstream temporal("TEMP.BIN", ios::binary | ios::out | ios::trunc);
-    if (!temporal.is_open()) {
-        cout << "No se pudo crear TEMP.BIN para compactar" << endl;
-        original.close();
-        return;
-    }
-
-    Producto producto;
-    while (leerBinario(original, producto)) {
-        if (!producto.eliminado) {
-            escribirBinario(temporal, producto);
+            temporal.close();
+            original.close();
+            remove("PRODUCTOS.BIN");
+            rename("TEMP.BIN", "PRODUCTOS.BIN");
+            registrarMovimiento("Compactacion", "PRODUCTOS.BIN");
+            cout << "Eliminacion fisica completada" << endl;
         }
     }
-
-    temporal.close();
-    original.close();
-    remove("PRODUCTOS.BIN");
-    rename("TEMP.BIN", "PRODUCTOS.BIN");
-    registrarMovimiento("Compactacion", "PRODUCTOS.BIN");
-    cout << "Eliminacion fisica completada" << endl;
 }
 
-void consultarCantidadDisponible(const string& codigoBuscado) {
+void consultarCantidadDisponible(string codigoBuscado) {
     ifstream archivo("PRODUCTOS.BIN", ios::binary | ios::in);
     if (!archivo.is_open()) {
         cout << "No se pudo abrir PRODUCTOS.BIN" << endl;
-        return;
-    }
+    } else {
+        Producto producto;
+        bool encontrado = false;
 
-    Producto producto;
-    bool encontrado = false;
-
-    while (!encontrado && leerBinario(archivo, producto)) {
-        if (string(producto.codigo) == codigoBuscado && !producto.eliminado) {
-            cout << "Producto: " << producto.nombre
-                 << " | Cantidad disponible: " << producto.cantidad << endl;
-            encontrado = true;
+        while (!encontrado && leerBinario(archivo, producto)) {
+            if (string(producto.codigo) == codigoBuscado && !producto.eliminado) {
+                cout << "Producto: " << producto.nombre
+                     << " | Cantidad disponible: " << producto.cantidad << endl;
+                encontrado = true;
+            }
         }
-    }
 
-    archivo.close();
-    if (!encontrado) {
-        cout << "Producto no encontrado: " << codigoBuscado << endl;
+        archivo.close();
+        if (!encontrado) {
+            cout << "Producto no encontrado: " << codigoBuscado << endl;
+        }
     }
 }
 
@@ -482,24 +473,23 @@ void consultarFechasVencimiento() {
     ifstream archivo("PRODUCTOS.BIN", ios::binary | ios::in);
     if (!archivo.is_open()) {
         cout << "No se pudo abrir PRODUCTOS.BIN" << endl;
-        return;
-    }
+    } else {
+        Producto producto;
+        bool hay = false;
+        cout << "Codigo\tNombre\tFecha de vencimiento" << endl;
 
-    Producto producto;
-    bool hay = false;
-    cout << "Codigo\tNombre\tFecha de vencimiento" << endl;
-
-    while (leerBinario(archivo, producto)) {
-        if (!producto.eliminado) {
-            hay = true;
-            cout << producto.codigo << "\t" << producto.nombre << "\t"
-                 << producto.fechaVencimiento << endl;
+        while (leerBinario(archivo, producto)) {
+            if (!producto.eliminado) {
+                hay = true;
+                cout << producto.codigo << "\t" << producto.nombre << "\t"
+                     << producto.fechaVencimiento << endl;
+            }
         }
-    }
 
-    archivo.close();
-    if (!hay) {
-        cout << "No hay fechas de vencimiento para mostrar." << endl;
+        archivo.close();
+        if (!hay) {
+            cout << "No hay fechas de vencimiento para mostrar." << endl;
+        }
     }
 }
 
@@ -507,28 +497,27 @@ void consultarStockBajo(int limiteStock) {
     ifstream archivo("PRODUCTOS.BIN", ios::binary | ios::in);
     if (!archivo.is_open()) {
         cout << "No se pudo abrir PRODUCTOS.BIN" << endl;
-        return;
-    }
+    } else {
+        Producto producto;
+        bool hay = false;
 
-    Producto producto;
-    bool hay = false;
-
-    while (leerBinario(archivo, producto)) {
-        if (!producto.eliminado && producto.cantidad <= limiteStock) {
-            hay = true;
-            cout << "ALERTA STOCK BAJO: " << producto.nombre
-                 << " -> " << producto.cantidad << endl;
+        while (leerBinario(archivo, producto)) {
+            if (!producto.eliminado && producto.cantidad <= limiteStock) {
+                hay = true;
+                cout << "ALERTA STOCK BAJO: " << producto.nombre
+                     << " -> " << producto.cantidad << endl;
+            }
         }
-    }
 
-    archivo.close();
-    if (!hay) {
-        cout << "No hay productos con stock bajo." << endl;
+        archivo.close();
+        if (!hay) {
+            cout << "No hay productos con stock bajo." << endl;
+        }
     }
 }
 
 int diasTranscurridos(int dia, int mes, int anio) {
-    const int diasMes[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    int diasMes[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
     int total = anio * 365;
 
     for (int m = 1; m < mes; m++) {
@@ -550,7 +539,7 @@ int diferenciaDias(int dia1, int mes1, int anio1, int dia2, int mes2, int anio2)
     return diasTranscurridos(dia2, mes2, anio2) - diasTranscurridos(dia1, mes1, anio1);
 }
 
-bool convertirFechaTexto(const char fecha[], int& dia, int& mes, int& anio) {
+bool convertirFechaTexto(char fecha[], int& dia, int& mes, int& anio) {
     string texto = fecha;
     if (texto.size() != 10 || texto[4] != '-' || texto[7] != '-') {
         return false;
@@ -577,36 +566,35 @@ void consultarProximosAVencer(int diaAct, int mesAct, int anioAct, int diasVenta
     ifstream archivo("PRODUCTOS.BIN", ios::binary | ios::in);
     if (!archivo.is_open()) {
         cout << "No se pudo abrir PRODUCTOS.BIN" << endl;
-        return;
-    }
+    } else {
+        Producto producto;
+        bool hay = false;
 
-    Producto producto;
-    bool hay = false;
+        while (leerBinario(archivo, producto)) {
+            if (!producto.eliminado) {
+                int dia = 0;
+                int mes = 0;
+                int anio = 0;
 
-    while (leerBinario(archivo, producto)) {
-        if (!producto.eliminado) {
-            int dia = 0;
-            int mes = 0;
-            int anio = 0;
-
-            if (convertirFechaTexto(producto.fechaVencimiento, dia, mes, anio)) {
-                int diferencia = diferenciaDias(diaAct, mesAct, anioAct, dia, mes, anio);
-                if (diferencia >= 0 && diferencia <= diasVentana) {
-                    hay = true;
-                    cout << "ALERTA PROXIMO A VENCER: " << producto.nombre
-                         << " -> " << producto.fechaVencimiento << endl;
+                if (convertirFechaTexto(producto.fechaVencimiento, dia, mes, anio)) {
+                    int diferencia = diferenciaDias(diaAct, mesAct, anioAct, dia, mes, anio);
+                    if (diferencia >= 0 && diferencia <= diasVentana) {
+                        hay = true;
+                        cout << "ALERTA PROXIMO A VENCER: " << producto.nombre
+                             << " -> " << producto.fechaVencimiento << endl;
+                    }
                 }
             }
         }
-    }
 
-    archivo.close();
-    if (!hay) {
-        cout << "No hay productos proximos a vencer dentro de ese periodo." << endl;
+        archivo.close();
+        if (!hay) {
+            cout << "No hay productos proximos a vencer dentro de ese periodo." << endl;
+        }
     }
 }
 
-int leerOpcion(const string& mensaje) {
+int leerOpcion(string mensaje) {
     int valor = 0;
     bool valido = false;
 
@@ -709,5 +697,6 @@ void menuProductos() {
         }
     }
 }
+
 
 #endif
